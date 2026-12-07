@@ -18,6 +18,7 @@ func TestLoadReadsEnvironment(t *testing.T) {
 		"SUPABASE_STORAGE_URL": "https://storage.example/storage/v1",
 		"SUPABASE_SECRET_KEY":  "sb_secret_test",
 		"SENTRY_DSN":           "https://key@sentry.example/1",
+		"SUPABASE_AUTH_URL":    "https://auth.example/auth/v1",
 	}))
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -33,6 +34,9 @@ func TestLoadReadsEnvironment(t *testing.T) {
 	}
 	if cfg.SentryDSN != "https://key@sentry.example/1" {
 		t.Errorf("SentryDSN = %q, want the env value", cfg.SentryDSN)
+	}
+	if cfg.SupabaseAuthURL != "https://auth.example/auth/v1" {
+		t.Errorf("SupabaseAuthURL = %q, want the env value", cfg.SupabaseAuthURL)
 	}
 }
 

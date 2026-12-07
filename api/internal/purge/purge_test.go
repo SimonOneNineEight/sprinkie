@@ -63,12 +63,28 @@ type stubStore struct{ err error }
 
 func (s stubStore) Remove(context.Context, []string) error { return s.err }
 
+type stubAuth struct{ err error }
+
+func (s stubAuth) DeleteUser(context.Context, string) error { return s.err }
+
+// rowWatch records whether the user row was deleted, to prove a failed
+// sign-in deletion leaves the account due for the next run.
+type rowWatch struct {
+	failQ
+	rowDeleted *bool
+}
+
+func (r rowWatch) PurgeUserRow(ctx context.Context, id string) (int64, error) {
+	*r.rowDeleted = true
+	return r.failQ.PurgeUserRow(ctx, id)
+}
+
 func TestRunFailsClosedOnEachStep(t *testing.T) {
 	for _, step := range []string{
 		"due", "photos", "entries", "children", "parents", "recents", "journal", "user", "audit",
 	} {
 		t.Run(step, func(t *testing.T) {
-			_, err := purge.Run(t.Context(), failQ{failOn: step}, stubStore{}, time.Now())
+			_, err := purge.Run(t.Context(), failQ{failOn: step}, stubStore{}, stubAuth{}, time.Now())
 			if err == nil {
 				t.Fatalf("step %q: err = nil, want failure", step)
 			}
@@ -77,7 +93,7 @@ func TestRunFailsClosedOnEachStep(t *testing.T) {
 }
 
 func TestRunCounts(t *testing.T) {
-	purged, err := purge.Run(t.Context(), failQ{}, stubStore{}, time.Now())
+	purged, err := purge.Run(t.Context(), failQ{}, stubStore{}, stubAuth{}, time.Now())
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -89,8 +105,22 @@ func TestRunCounts(t *testing.T) {
 func TestRunAbortsBeforeRowsWhenObjectRemovalFails(t *testing.T) {
 	// Erasure means the files go first: a storage failure must leave every
 	// row (and the account's due status) intact for the next run.
-	_, err := purge.Run(t.Context(), failQ{}, stubStore{err: errors.New("boom")}, time.Now())
+	_, err := purge.Run(t.Context(), failQ{}, stubStore{err: errors.New("boom")}, stubAuth{}, time.Now())
 	if err == nil {
 		t.Fatal("err = nil, want the storage failure to abort the purge")
+	}
+}
+
+func TestRunKeepsTheAccountDueWhenSignInDeletionFails(t *testing.T) {
+	// The sign-in account goes before the user row: once the row is gone the
+	// account leaves ListPurgeDue, and a sign-in that failed to delete would
+	// then outlive the purge forever.
+	deleted := false
+	_, err := purge.Run(t.Context(), rowWatch{rowDeleted: &deleted}, stubStore{}, stubAuth{err: errors.New("boom")}, time.Now())
+	if err == nil {
+		t.Fatal("err = nil, want the sign-in deletion failure to abort the purge")
+	}
+	if deleted {
+		t.Error("user row deleted although the sign-in account survived")
 	}
 }

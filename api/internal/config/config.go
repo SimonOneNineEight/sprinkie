@@ -15,6 +15,10 @@ type Config struct {
 	SupabaseStorageURL string
 	// SupabaseSecretKey authenticates the API to storage. Required.
 	SupabaseSecretKey string
+	// SupabaseAuthURL is the auth REST base (…/auth/v1). Only cmd/purge needs
+	// it, to delete sign-in accounts (#163), so Load leaves it optional and
+	// the purge refuses to start without it.
+	SupabaseAuthURL string
 	// SentryDSN enables Sentry error reporting when non-empty.
 	SentryDSN string
 }
@@ -47,6 +51,7 @@ func Load(getenv func(string) string) (Config, error) {
 		SupabaseJWKSURL:    jwksURL,
 		SupabaseStorageURL: storageURL,
 		SupabaseSecretKey:  secretKey,
+		SupabaseAuthURL:    getenv("SUPABASE_AUTH_URL"),
 		SentryDSN:          getenv("SENTRY_DSN"),
 	}, nil
 }
