@@ -83,6 +83,21 @@ Tell the PM to skip the year view. #51 replaces that surface outright.
    gcloud run deploy daily-wlog-api --source api --region us-west1
    ```
 
+   The purge runs as the Cloud Run Job `daily-wlog-purge` (Cloud Scheduler
+   `daily-wlog-purge-daily`, 03:00 Asia/Taipei) from the same image, pinned
+   by digest, so the deploy above does **not** update it. When `api/cmd/purge`
+   or `api/internal/purge` changed, point the job at the new image. Besides the
+   service's env, it needs `SUPABASE_AUTH_URL` to delete sign-in accounts
+   (#163) and refuses to start without it:
+
+   ```sh
+   IMAGE=$(gcloud run services describe daily-wlog-api --region us-west1 \
+     --format='value(spec.template.spec.containers[0].image)')
+   gcloud run jobs update daily-wlog-purge --region us-west1 --image "$IMAGE" \
+     --update-env-vars SUPABASE_AUTH_URL=https://tebfjmsmnhfeapbzytxy.supabase.co/auth/v1
+   gcloud run jobs execute daily-wlog-purge --region us-west1 --wait
+   ```
+
    Gotchas: health lives at `/health` (Google's front end swallows
    `/healthz`), and `DATABASE_URL` must use Supabase's session pooler
    (direct db hosts are IPv6-only). Schema changes ship separately with
