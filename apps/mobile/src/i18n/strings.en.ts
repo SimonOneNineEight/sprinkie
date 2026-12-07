@@ -112,6 +112,8 @@ export const en: StringCatalog = {
     aboutHeader: 'About',
     privacyPolicy: 'Privacy Policy',
     termsOfService: 'Terms of Service',
+    privacyPolicyUrl: 'https://simononenineeight.github.io/sprinkie/en/privacy/',
+    termsOfServiceUrl: 'https://simononenineeight.github.io/sprinkie/en/terms/',
     version: (version: string, published: Published | null) =>
       published
         ? `Version ${version} · Updated ${monthsShort[published.month - 1]} ${published.day}, ${published.time} (${published.zone})`
