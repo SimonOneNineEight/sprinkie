@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { AuthApiError } from '@supabase/supabase-js';
 import { Alert } from 'react-native';
 
+import { AppLanguageProvider } from '../i18n/AppLanguageProvider';
 import { installMockApi, type MockApi } from '../testing/mockApi';
 import { SettingsScreen, zoneLabel } from './SettingsScreen';
 
@@ -68,6 +69,12 @@ jest.mock('../auth/useSession', () => ({
   useSession: () => ({ access_token: 'tok', user: { id: 'u1', email: 'simon@wlog.local' } }),
 }));
 
+// Real phone language for the English legal-link case; every other case runs
+// without the provider and so renders zh-TW.
+jest.mock('expo-localization', () => ({
+  useLocales: () => [{ languageCode: 'en', languageTag: 'en-US' }],
+}));
+
 let api: MockApi;
 
 beforeEach(() => {
@@ -119,6 +126,24 @@ it('opens the terms in an in-app browser', async () => {
   fireEvent.press(screen.getByText('服務條款'));
   expect(mockOpenBrowser).toHaveBeenCalledWith(
     'https://simononenineeight.github.io/sprinkie/terms/',
+  );
+});
+
+// An English UI opens the English documents (#162): a US user must be able
+// to read what they agree to.
+it('opens the English legal pages when the app is in English', async () => {
+  render(
+    <AppLanguageProvider>
+      <SettingsScreen accessToken="tok" onBack={jest.fn()} />
+    </AppLanguageProvider>,
+  );
+  fireEvent.press(await screen.findByText('Privacy Policy'));
+  expect(mockOpenBrowser).toHaveBeenLastCalledWith(
+    'https://simononenineeight.github.io/sprinkie/en/privacy/',
+  );
+  fireEvent.press(screen.getByText('Terms of Service'));
+  expect(mockOpenBrowser).toHaveBeenLastCalledWith(
+    'https://simononenineeight.github.io/sprinkie/en/terms/',
   );
 });
 

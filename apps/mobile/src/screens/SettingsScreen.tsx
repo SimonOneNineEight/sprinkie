@@ -21,7 +21,6 @@ import { supabase } from '../auth/supabase';
 import { useSession } from '../auth/useSession';
 import type { LanguageOverride, Published, StringCatalog } from '../i18n/appLanguage';
 import { useAppLanguage, useStrings } from '../i18n/AppLanguageProvider';
-import { legalUrls } from '../legal';
 import { dateAsTime, timeAsDate, timeLabel, type ReminderTime } from '../reminder/reminder';
 import { ReminderWheel } from '../reminder/ReminderWheel';
 import { useReminder } from '../reminder/useReminder';
@@ -139,7 +138,7 @@ export function SettingsScreen({ accessToken, onBack }: Props) {
               accessibilityRole="button"
               style={[styles.row, styles.rowDivided]}
               onPress={() => {
-                void WebBrowser.openBrowserAsync(legalUrls.privacy);
+                void WebBrowser.openBrowserAsync(strings.settings.privacyPolicyUrl);
               }}
             >
               <Text style={[styles.rowTitle, styles.rowText]}>
@@ -151,7 +150,7 @@ export function SettingsScreen({ accessToken, onBack }: Props) {
               accessibilityRole="button"
               style={styles.row}
               onPress={() => {
-                void WebBrowser.openBrowserAsync(legalUrls.terms);
+                void WebBrowser.openBrowserAsync(strings.settings.termsOfServiceUrl);
               }}
             >
               <Text style={[styles.rowTitle, styles.rowText]}>

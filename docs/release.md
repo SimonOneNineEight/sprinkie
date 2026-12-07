@@ -17,11 +17,10 @@ pinned here: EAS holds it remotely and `autoIncrement` moves it on every
 attempt, including ones that fail before building, so it was already past 1
 before the first real build. See "Build config" for what is chosen by hand.
 
-**External (#61).** A shareable link for people without an App Store Connect
-login. Beta App Review applies the App Store guidelines, so this ring waits on
-the privacy documents (#60), a real icon (#58), and English (#32, #37). The
-motion pass (#38) and VoiceOver month stepping (#18) are deliberately **not**
-gates — neither blocks review, and neither is worth delaying feedback for.
+**External (#61) — superseded 2026-12-02.** It was going to be a shareable
+link for people without an App Store Connect login. ADR-0011 replaced it with a
+quiet public launch (#162): the App Store, Taiwan and the US only, EU off, no
+promotion, free. Its gates are in "Still open before the public launch" below.
 
 Build 1 is also the vehicle for #49, the round-2 regression pass: both testers
 walk `manual-tests.md` on the TestFlight build rather than waiting for a green
@@ -62,9 +61,10 @@ Tell the PM to skip the year view. #51 replaces that surface outright.
    `com.simononenineeight.dailywlog`, auto-created by Xcode (the `XC` prefix).
    Nothing uses it.
 
-   **Not done, and not blocking the internal ring:** EU trader status. It gates
-   *submission* for EU distribution, so #16 is unaffected, but #61 and any App
-   Store release need it declared or EU availability turned off.
+   **Not declared, on purpose:** EU trader status. It gates *submission* for
+   EU distribution, and the public launch (#162) ships to Taiwan and the US
+   only, with EU availability turned off (ADR-0011). Declare it before adding
+   any EU territory.
 3. **Simon — hosted Supabase project** (supabase.com, free tier). Do not paste
    keys into the repo or the chat; they go into EAS/hosting secret stores in
    step 5. Its data is durable from the PM's first Entry — forward migrations
@@ -329,7 +329,8 @@ nothing that can drift from what EAS expects. Every `eas …` elsewhere in
 this document runs the same way.
 
 Then App Store Connect → TestFlight. Internal testers (up to 100, no review)
-first; the external group opens only when #61's gates are met.
+first. There is no external group (ADR-0011): the next audience is the App
+Store itself, through #162.
 
 ## Names that stay daily-wlog
 
@@ -396,12 +397,14 @@ Data collected, linked to identity:
 - **User content**: journal entries (opaque blobs server-side, never parsed —
   ADR-0004), photos. Purpose: app functionality. Not used for tracking, not
   shared with third parties.
-- **Identifiers / contact info**: account id and email (via Apple/Google
-  sign-in through Supabase Auth). Purpose: app functionality.
+- **Identifiers / contact info**: account id and email (via Apple, Google or
+  email-and-password sign-in through Supabase Auth). Purpose: app
+  functionality.
 - No analytics SDK, no advertising, no tracking. Sentry collects crash
   data (not linked to identity beyond what a crash trace carries).
 - Account deletion: in-app (設定 → 刪除帳號), 30-day grace, then permanent
-  purge — App Store guideline 5.1.1(v) satisfied.
+  purge, the Supabase Auth user included (#163) — App Store guideline
+  5.1.1(v) satisfied.
 
 #60 turned these answers into the published privacy policy, in `site/privacy/`.
 Nothing in that document may contradict this list — change one and change the
@@ -412,15 +415,32 @@ implying otherwise), and data is processed in the United States.
 
 The documents publish with `deploy/publish-site.sh`, which pushes `site/` to the
 `gh-pages` branch — the legal pages and nothing else, so the runbook and the ADRs
-never become a website. The privacy policy URL that goes into App Store Connect
-is <https://simononenineeight.github.io/sprinkie/privacy/>.
+never become a website. Each exists in zh-Hant and, under `site/en/`, in English
+(#162); the app opens the pair matching its App Language, from the string
+catalogs. App Store Connect takes one URL per listing localization:
 
-## Still open before external testers (#61)
+| | zh-Hant | English (U.S.) |
+| --- | --- | --- |
+| Privacy policy | <https://simononenineeight.github.io/sprinkie/privacy/> | <https://simononenineeight.github.io/sprinkie/en/privacy/> |
+| Support URL | <https://simononenineeight.github.io/sprinkie/> | <https://simononenineeight.github.io/sprinkie/en/> |
 
-- A real app icon from the PM, replacing the placeholder (#58).
-- English shipped (#32, #37).
+Publish the site before any build or update that links to `site/en/` reaches a
+phone, or an English user's 設定 links land on a 404.
 
-**Not gates**, recorded so nobody re-adds them: the second half of the motion
+## Still open before the public launch (#162)
+
+- The rest of #49 walked on a device; #49, #42, #158 and #16 closed.
+- #163: the purge deletes the sign-in account too, deployed to the purge job,
+  before the site is published.
+- The legal pages and support page (zh-Hant revised, English added) approved by
+  Simon and the PM, then published.
+- A `1.0.0` build on both phones.
+- The App Store listing in zh-Hant and English (U.S.): screenshots, age rating,
+  App Privacy answers from the list above, price Free, Taiwan + US, manual
+  release.
+
+**Not gates**, recorded so nobody re-adds them: the English sign-off pass (#37),
+which follows the launch over the air (ADR-0011); the second half of the motion
 pass (#38 — press states shipped in `theme/press.tsx`, but the 150ms selection,
 240ms content-swap and 300ms screen-push token timings are unimplemented, so
-route changes are instant cuts) and VoiceOver month stepping (#18).
+route changes are instant cuts); and VoiceOver month stepping (#18, closed).
