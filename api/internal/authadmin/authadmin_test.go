@@ -81,3 +81,9 @@ func TestDeleteUserEscapesTheID(t *testing.T) {
 		t.Errorf("path = %s, want the id as one escaped segment", seen.URL.EscapedPath())
 	}
 }
+
+func TestDeleteUserRejectsInvalidURL(t *testing.T) {
+	if err := New("http://bad host/\x00", "test-key").DeleteUser(context.Background(), "u-1"); err == nil {
+		t.Fatal("DeleteUser accepted an invalid URL")
+	}
+}
