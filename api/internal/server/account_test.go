@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/SimonOneNineEight/sprinkie/api/gen/dbgen"
+	"github.com/SimonOneNineEight/sprinkie/api/internal/authadmin"
 	"github.com/SimonOneNineEight/sprinkie/api/internal/purge"
 )
 
@@ -131,7 +132,8 @@ func TestPurgeCascadesEverything(t *testing.T) {
 	// The cutoff is the purge's clock: a future cutoff makes the fresh
 	// deactivation due, standing in for the 30-day grace elapsing.
 	queries := dbgen.New(testPool(t, testDatabaseURL()))
-	purged, err := purge.Run(t.Context(), queries, testStore(), time.Now().Add(time.Hour))
+	auth := authadmin.New(testAuthURL(), testSecretKey())
+	purged, err := purge.Run(t.Context(), queries, testStore(), auth, time.Now().Add(time.Hour))
 	if err != nil {
 		t.Fatalf("purge: %v", err)
 	}
@@ -139,7 +141,22 @@ func TestPurgeCascadesEverything(t *testing.T) {
 		t.Fatalf("purge ran on %d accounts, want at least 1", purged)
 	}
 
-	// The world is gone: signing in again provisions a fresh one.
+	// The sign-in account is gone from Supabase Auth itself (#163), and a
+	// rerun deleting it again is treated as done, not as a failure.
+	var authUsers int
+	if err := testPool(t, testDatabaseURL()).QueryRow(t.Context(),
+		"select count(*) from auth.users where id = $1", tokenSub(t, token)).Scan(&authUsers); err != nil {
+		t.Fatalf("count auth users: %v", err)
+	}
+	if authUsers != 0 {
+		t.Errorf("sign-in account survived the purge")
+	}
+	if err := auth.DeleteUser(t.Context(), tokenSub(t, token)); err != nil {
+		t.Errorf("deleting an already-deleted sign-in account = %v, want nil", err)
+	}
+
+	// The world is gone: an access token issued before the purge still
+	// verifies until it expires, and provisions a fresh, empty one.
 	fresh := decodeMe(t, postMe(t, ts, token))
 	if fresh.JournalID == me.JournalID {
 		t.Errorf("journal survived the purge")
