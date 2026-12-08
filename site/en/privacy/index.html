@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — Sprinkie</title>
+    <link rel="stylesheet" href="../../style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Sprinkie | Last updated: December 7, 2026 | <a href="../../privacy/">中文</a></p>
+
+      <p>
+        Sprinkie is a personal life-journaling app. This policy explains what data it collects, why, and what you
+        can do about it. It is written plainly, because a privacy policy is there for you to understand, not to
+        protect us.
+      </p>
+
+      <h2>Who we are</h2>
+      <p>
+        Sprinkie is made and run by Simon, an independent developer in California. In this policy, "we" means
+        Simon.
+      </p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li>
+          <strong>What you write</strong>: the titles and notes of your Entries, and the photos you add. These are
+          linked to your account.
+        </li>
+        <li>
+          <strong>Account information</strong>: your email address. When you sign in with Apple or Google, also
+          the account identifier they provide, and the name and profile picture they share, if any. If you sign in with email and a password, the password is stored
+          only as a one-way hash; we cannot see it.
+        </li>
+        <li>
+          <strong>Crash reports</strong>: technical details about errors in the app or on the server, used to fix
+          them. These go to <strong>Sentry</strong>, a third-party error-tracking service, and contain where the
+          error happened and the state of the program, <strong>never the content of your journal</strong>. This is
+          not switched on yet; nothing is sent until we configure Sentry.
+        </li>
+      </ul>
+      <p>
+        That is everything. We do not collect your location or your contacts, and we do not build a profile of
+        your behaviour. Nobody else receives your data, apart from the services that make the app work: Sentry
+        (above), the hosting services under "Where your data is stored", Apple or Google when you sign in with
+        them, and Expo, which delivers app updates and sees your device's IP address and app version when the app
+        checks for one.
+      </p>
+
+      <h2>What we use it for</h2>
+      <p>Only to make the app work: storing and showing your journal, signing you in, and fixing it when it breaks.</p>
+      <p>
+        We do <strong>not</strong> use your data for tracking, sell it to anyone, or share it with third parties for
+        marketing. The app has no ads and no analytics or behaviour-tracking tools.
+      </p>
+      <p>
+        We do not use your journal to train AI models. If a future feature needs to send journal content somewhere
+        to be processed (an AI-written weekly reflection, for example), we will update this policy, explain it in
+        the app, and ask for your consent first. It will not start quietly.
+      </p>
+
+      <h2>Do Not Track</h2>
+      <p>
+        Sprinkie does not track you across apps or websites, so a "Do Not Track" setting on your browser or
+        device changes nothing here.
+      </p>
+
+      <h2>How your journal is stored</h2>
+      <p>
+        The title and note of each Entry are stored as a single field, as written, and the server code never reads
+        what is inside it: the calendar and filters only need dates and Categories, not what you wrote. Data is
+        encrypted in transit with TLS and encrypted at rest by the database.
+      </p>
+      <p>
+        One thing needs saying honestly: <strong>Sprinkie does not use end-to-end encryption today</strong>. That
+        means the people who run the service could technically read what is in the database. We do not, and the
+        system never writes journal content into any log, but we will not pretend it is technically impossible. We
+        will not claim end-to-end encryption until it exists.
+      </p>
+
+      <h2>Photos</h2>
+      <p>
+        Photos are re-encoded before they leave your device, so they are uploaded <strong>without the GPS location
+        where they were taken</strong>. The time they were taken is kept, because a journal needs to know when.
+      </p>
+
+      <h2>Daily Reminder</h2>
+      <p>
+        The daily Reminder is scheduled by your device. The time you choose stays on your phone and is never sent
+        to our servers.
+      </p>
+
+      <h2>Where your data is stored</h2>
+      <p>
+        Data is stored on servers in the United States (Supabase for the database and file storage, Google Cloud
+        Run for the API). By using the service you understand that your data is processed in the United States.
+      </p>
+
+      <h2>Deleting your data</h2>
+      <p>You can delete your account in the app at any time: <strong>Settings → Delete account</strong>.</p>
+      <p>
+        Deletion starts a <strong>30-day grace period</strong>. If you sign in during that time, you can choose to
+        restore your account, and everything comes back as it was. After 30 days, your Entries, photos, Categories
+        and sign-in account are permanently deleted and cannot be recovered. Backup copies of the database expire
+        within 7 days, so the data leaves those too.
+      </p>
+      <p>
+        After deletion we keep one record with no content in it: when the account was deactivated, restored or
+        deleted, and how many Entries, photos and Categories were removed. It holds no email address, Entries or
+        photos. It exists so we can confirm the deletion actually happened.
+      </p>
+
+      <h2>Seeing and correcting your data</h2>
+      <p>
+        Everything you write can be viewed, edited or deleted in the app at any time. To ask what data we hold
+        about you, or to correct anything you can't change in the app, email us at the address below.
+      </p>
+
+      <h2>Children</h2>
+      <p>Sprinkie is not meant for children under 13, and we do not knowingly collect their data.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        If this policy changes, we will update the date at the top of this page. If a change affects how we use
+        what you have already written, we will also tell you in the app rather than quietly editing this page.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about privacy? Email
+        <a href="mailto:hello.sprinkie.journal@gmail.com">hello.sprinkie.journal@gmail.com</a>.
+      </p>
+
+      <footer>
+        <p><a href="../terms/">Terms of Service</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

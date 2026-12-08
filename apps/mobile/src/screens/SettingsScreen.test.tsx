@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { AuthApiError } from '@supabase/supabase-js';
 import { Alert } from 'react-native';
 
+import { AppLanguageProvider } from '../i18n/AppLanguageProvider';
 import { installMockApi, type MockApi } from '../testing/mockApi';
 import { SettingsScreen, zoneLabel } from './SettingsScreen';
 
@@ -68,6 +69,12 @@ jest.mock('../auth/useSession', () => ({
   useSession: () => ({ access_token: 'tok', user: { id: 'u1', email: 'simon@wlog.local' } }),
 }));
 
+// Real phone language for the English legal-link case; every other case runs
+// without the provider and so renders zh-TW.
+jest.mock('expo-localization', () => ({
+  useLocales: () => [{ languageCode: 'en', languageTag: 'en-US' }],
+}));
+
 let api: MockApi;
 
 beforeEach(() => {
@@ -119,6 +126,24 @@ it('opens the terms in an in-app browser', async () => {
   fireEvent.press(screen.getByText('服務條款'));
   expect(mockOpenBrowser).toHaveBeenCalledWith(
     'https://simononenineeight.github.io/sprinkie/terms/',
+  );
+});
+
+// An English UI opens the English documents (#162): a US user must be able
+// to read what they agree to.
+it('opens the English legal pages when the app is in English', async () => {
+  render(
+    <AppLanguageProvider>
+      <SettingsScreen accessToken="tok" onBack={jest.fn()} />
+    </AppLanguageProvider>,
+  );
+  fireEvent.press(await screen.findByText('Privacy Policy'));
+  expect(mockOpenBrowser).toHaveBeenLastCalledWith(
+    'https://simononenineeight.github.io/sprinkie/en/privacy/',
+  );
+  fireEvent.press(screen.getByText('Terms of Service'));
+  expect(mockOpenBrowser).toHaveBeenLastCalledWith(
+    'https://simononenineeight.github.io/sprinkie/en/terms/',
   );
 });
 
@@ -363,7 +388,7 @@ describe('連結帳戶 (#20)', () => {
 // is (semver, #149); when the running update was published tells a tester
 // it arrived, even one that forgot to bump. It reads in the phone's
 // own time, with its offset, so a tester elsewhere can be compared exactly.
-// 0.12.3 is app.json's version, written out rather than read back. Jest
+// 1.0.0 is app.json's version, written out rather than read back. Jest
 // runs in UTC (jest.global-setup.js), so the screen reads GMT+0; the
 // offsets a tester abroad would see are checked on zoneLabel.
 describe('the version line (#147)', () => {
@@ -373,7 +398,7 @@ describe('the version line (#147)', () => {
 
   it('shows only the version while the build runs its own code', async () => {
     await renderSettings();
-    expect(screen.getByText('版本 0.12.3')).toBeTruthy();
+    expect(screen.getByText('版本 1.0.0')).toBeTruthy();
   });
 
   it('adds when the running update was published, in local time with its offset', async () => {
@@ -383,7 +408,7 @@ describe('the version line (#147)', () => {
       updateId: '0b7c2f9e-41aa-4c55-9d1e-3f0a8c6b2d11',
     });
     await renderSettings();
-    expect(screen.getByText('版本 0.12.3 · 11月14日 15:05 (GMT+0) 更新')).toBeTruthy();
+    expect(screen.getByText('版本 1.0.0 · 11月14日 15:05 (GMT+0) 更新')).toBeTruthy();
   });
 
   it('names the offset east and west of UTC, half hours included', () => {

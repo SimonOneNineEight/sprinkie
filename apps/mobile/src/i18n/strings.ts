@@ -93,6 +93,11 @@ const zhTW = {
     aboutHeader: '關於',
     privacyPolicy: '隱私權政策',
     termsOfService: '服務條款',
+    // The published documents on the repo's gh-pages branch (#60), one pair
+    // per language (#162). Not in the app itself: App Store Connect needs a
+    // public URL for the policy, so it has to exist off the phone either way.
+    privacyPolicyUrl: 'https://simononenineeight.github.io/sprinkie/privacy/',
+    termsOfServiceUrl: 'https://simononenineeight.github.io/sprinkie/terms/',
     // The 關於 version line (#147): the build's version, and when the running
     // update was published, in the phone's time with its offset.
     version: (version: string, published: Published | null) =>

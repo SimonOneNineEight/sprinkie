@@ -87,3 +87,10 @@ footer {
   color: var(--muted);
   font-size: 15px;
 }
+
+/* The English pages (site/en/) lead with the system Latin face and a tighter
+ * line height: 1.75 is set for CJK, and reads loose in English. */
+html[lang='en'] body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  line-height: 1.6;
+}
