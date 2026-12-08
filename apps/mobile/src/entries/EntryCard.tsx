@@ -22,7 +22,7 @@ type Props = {
 };
 
 // Day-view entry card per the canvas EntryCard: category icon, title, the
-// category · subcategory line, note preview, and a grip. The photo grid
+// category · subcategory line, note preview, and a grip when it drags. The photo grid
 // arrives with #8, the card shadow when elevation tokens land.
 export function EntryCard({
   title,
@@ -58,7 +58,13 @@ export function EntryCard({
         <Text style={styles.title} numberOfLines={3}>
           {title}
         </Text>
-        <GripHorizontal size={18} color={theme.colors.textQuaternary} strokeWidth={2} />
+        {/* The grip shows only where long-press drags (#165): a Filter that
+            leaves cards out of the day turns reordering off. */}
+        {onLongPress ? (
+          <View testID="entry-card-grip">
+            <GripHorizontal size={18} color={theme.colors.textQuaternary} strokeWidth={2} />
+          </View>
+        ) : null}
       </View>
       <Text style={styles.categoryLine} numberOfLines={1}>
         {categoryLine}

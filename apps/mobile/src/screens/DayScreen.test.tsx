@@ -138,8 +138,8 @@ it('saves an entry as an encoded blob and returns to the list', async () => {
   fireEvent.press(await screen.findByLabelText('新增紀錄'));
 
   fireEvent.press(screen.getByText('運動'));
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '晚上打籃球');
-  fireEvent.changeText(screen.getByPlaceholderText('備註（選填）'), '和同事');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晚上打籃球');
+  fireEvent.changeText(screen.getByPlaceholderText('再多寫一些（選填）'), '和同事');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -151,7 +151,7 @@ it('saves an entry as an encoded blob and returns to the list', async () => {
   expect(JSON.parse(body.content)).toEqual({ v: 1, title: '晚上打籃球', note: '和同事' });
 
   // Back on the list: the form's placeholder is gone.
-  expect(screen.queryByPlaceholderText('標題')).toBeNull();
+  expect(screen.queryByPlaceholderText('想記下什麼？')).toBeNull();
 });
 
 it('filters the category picker by search', async () => {
@@ -198,10 +198,10 @@ it('opens an entry for editing through the Entry view, prefilled, and saves via 
   await act(async () => {
     fireEvent.press(screen.getByText('編輯'));
   });
-  expect(screen.getByPlaceholderText('標題').props.value).toBe('晨跑');
-  expect(screen.getByPlaceholderText('備註（選填）').props.value).toBe('河濱');
+  expect(screen.getByPlaceholderText('想記下什麼？').props.value).toBe('晨跑');
+  expect(screen.getByPlaceholderText('再多寫一些（選填）').props.value).toBe('河濱');
 
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -279,8 +279,23 @@ it('creates a category inline from an unmatched search', async () => {
   expect(body.parentId).toBeUndefined();
 
   // The new category is selected: the title field is available.
-  expect(screen.getByPlaceholderText('標題')).toBeTruthy();
+  expect(screen.getByPlaceholderText('想記下什麼？')).toBeTruthy();
   expect(screen.getByText('園藝')).toBeTruthy();
+});
+
+it('offers only 建立「…」 for an unmatched search, not the pinned 新增類別 too (#165)', async () => {
+  render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
+  fireEvent.press(await screen.findByLabelText('新增紀錄'));
+  expect(screen.getByText('新增類別')).toBeTruthy();
+
+  fireEvent.changeText(screen.getByPlaceholderText('類別'), '測試123');
+  expect(screen.getByText('建立「測試123」')).toBeTruthy();
+  expect(screen.queryByText('新增類別')).toBeNull();
+
+  // An exact match offers no 建立「…」, so the pinned row returns.
+  fireEvent.changeText(screen.getByPlaceholderText('類別'), '運動');
+  expect(screen.queryByText(/建立「/)).toBeNull();
+  expect(screen.getByText('新增類別')).toBeTruthy();
 });
 
 it('links an optional subcategory into the saved entry', async () => {
@@ -289,7 +304,7 @@ it('links an optional subcategory into the saved entry', async () => {
 
   fireEvent.press(screen.getByText('運動'));
   fireEvent.press(screen.getByText('健身房'));
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '腿日');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '腿日');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -309,7 +324,7 @@ it('creates a typed subcategory under the picked category at 儲存', async () =
   fireEvent.press(screen.getByLabelText('新增子類別'));
   fireEvent.changeText(screen.getByPlaceholderText('子類別'), '晨跑');
   fireEvent(screen.getByPlaceholderText('子類別'), 'submitEditing');
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '河濱');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '河濱');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -321,6 +336,28 @@ it('creates a typed subcategory under the picked category at 儲存', async () =
   expect(body.name).toBe('晨跑');
   expect(body.parentId).toBe('c-sport');
   expect(body.color).toBe('#73B062');
+});
+
+it('draws the drag grip only where a card can be dragged (#165)', async () => {
+  listedEntries = api.world.entries['2026-08-19'] = [
+    { id: 'e1', date: '2026-08-19', position: 1, categoryId: 'c-sport', authorId: 'u1', content: encodeContent({ title: '晨跑', note: '' }) },
+    { id: 'e2', date: '2026-08-19', position: 2, categoryId: 'c-food', authorId: 'u1', content: encodeContent({ title: '午餐', note: '' }) },
+  ];
+  const view = render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
+  await screen.findByText('晨跑');
+  expect(screen.getAllByTestId('entry-card-grip')).toHaveLength(2);
+
+  // A Filter that leaves 午餐 out: the day is partial, nothing drags.
+  view.rerender(
+    <DayScreen
+      accessToken="tok"
+      categories={categories}
+      date="2026-08-19"
+      filter={{ categoryIds: ['c-sport'], subcategoryIds: [] }}
+    />,
+  );
+  expect(screen.queryByText('午餐')).toBeNull();
+  expect(screen.queryByTestId('entry-card-grip')).toBeNull();
 });
 
 it('rolls back and reports when persisting a reorder fails', async () => {
@@ -462,14 +499,14 @@ describe('取消 with unsaved edits returns without saving', () => {
     render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
     fireEvent.press(await screen.findByLabelText('新增紀錄'));
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晚上打籃球');
-    fireEvent.changeText(screen.getByPlaceholderText('備註（選填）'), '和同事');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晚上打籃球');
+    fireEvent.changeText(screen.getByPlaceholderText('再多寫一些（選填）'), '和同事');
 
     await act(async () => {
       fireEvent.press(screen.getByText('取消'));
     });
 
-    expect(screen.queryByPlaceholderText('標題')).toBeNull();
+    expect(screen.queryByPlaceholderText('想記下什麼？')).toBeNull();
     expect(await screen.findByText('這天沒有紀錄')).toBeTruthy();
     expect(screen.queryByText('晚上打籃球')).toBeNull();
     // Nor kept as a Draft: 取消 is a decision, not a failed save.
@@ -487,15 +524,15 @@ describe('取消 with unsaved edits returns without saving', () => {
     await act(async () => {
       fireEvent.press(screen.getByText('編輯'));
     });
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
-    fireEvent.changeText(screen.getByPlaceholderText('備註（選填）'), '橋下');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
+    fireEvent.changeText(screen.getByPlaceholderText('再多寫一些（選填）'), '橋下');
 
     await act(async () => {
       fireEvent.press(screen.getByText('取消'));
     });
 
     // Back on the Entry view it was opened from, unchanged (EV.8).
-    expect(screen.queryByPlaceholderText('標題')).toBeNull();
+    expect(screen.queryByPlaceholderText('想記下什麼？')).toBeNull();
     expect(screen.getByText('編輯')).toBeTruthy();
     expect(screen.getByText('晨跑')).toBeTruthy();
     expect(screen.queryByText('夜跑')).toBeNull();

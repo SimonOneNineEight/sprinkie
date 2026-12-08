@@ -266,7 +266,7 @@ Keyboard cases are in **KB**.
 | DA.9 | A day holding a retained Draft | A 尚未儲存 row above the cards **[auto]** |
 | DA.10 | Several Drafts on one day | All of them listed |
 | DA.11 | Tap a Draft row | The form opens prefilled from it **[auto]** |
-| DA.12 | A day where the Filter leaves some cards out | Those cards absent; long-press drag does nothing |
+| DA.12 | A day where the Filter leaves some cards out | Those cards absent; no card shows its grip, and long-press drag does nothing (#165) |
 | DA.13 | Airplane mode, open a day | 無法載入紀錄, no crash **[auto]** |
 | DA.14 | An Entry whose content will not decode | The card renders （無法讀取的紀錄） rather than failing. Nothing in the app can make one, so the unit tests cover it: skip by hand |
 | DA.15 | Airplane mode, long-press and drag a card | 排序失敗，請再試一次, and the order returns to what the server holds **[API]** **[auto]** |
@@ -319,7 +319,7 @@ ADR 0010's revisit trigger.
 | EF.5 | Tap the scrim | Closes without changing the date **[auto]** |
 | EF.6 | Before choosing a Category | Only the search field and Category list show; no title or note |
 | EF.7 | Type in the search field | The list filters live **[auto]** |
-| EF.8 | Type a name nothing matches | A 建立「…」 row appears above the pinned 新增類別 row |
+| EF.8 | Type a name nothing matches | A 建立「…」 row replaces the pinned 新增類別 row, which returns once the name matches or is cleared (#165) |
 | EF.9 | Tap either creation row | The full Category editor opens, prefilled with what you typed |
 | EF.10 | Save from that editor | The editor closes and the new Category is selected into the form **[API]** **[auto]** |
 | EF.11 | Pick a Category | Its row collapses; title, note, and the photo grid appear |
@@ -648,7 +648,7 @@ section is only ever verified here.
 | --- | --- | --- |
 | KB.1 | Entry form, tap the Category search | The field rises clear of the keyboard, with the list still readable beneath it |
 | KB.2 | Entry form on a chosen Category, tap 子類別 | The pill's field rises clear |
-| KB.3 | Entry form, tap 標題 and type past three lines | Rises clear, and stays clear as it grows |
+| KB.3 | Entry form, tap the title field (想記下什麼？) and type past three lines | Rises clear, and stays clear as it grows |
 | KB.4 | Entry form, tap the note and type past five lines | Stays clear while it scrolls inside itself, rather than sliding back under |
 | KB.5 | Category editor, tap 名稱 | The sheet makes room; the field and its preview icon stay visible |
 | KB.6 | Color drawer, tap the hex readout | The drawer rises, and the saturation area stays visible while you type |

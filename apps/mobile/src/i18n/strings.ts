@@ -215,8 +215,8 @@ const zhTW = {
     createRow: (name: string) => `建立「${name}」`,
     addSubcategory: '新增子類別',
     subcategoryPlaceholder: '子類別',
-    titlePlaceholder: '標題',
-    notePlaceholder: '備註（選填）',
+    titlePlaceholder: '想記下什麼？',
+    notePlaceholder: '再多寫一些（選填）',
     // The whole save runs under a spinner on 儲存 (#44): a silent save with
     // photos in flight read as a crash.
     saving: '儲存中',
