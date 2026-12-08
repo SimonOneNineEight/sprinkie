@@ -225,6 +225,7 @@ export function EntryFormScreen({
     c.name.toLowerCase().includes(trimmedQuery.toLowerCase()),
   );
   const exactMatch = topLevel.some((c) => c.name.toLowerCase() === trimmedQuery.toLowerCase());
+  const offersCreate = trimmedQuery !== '' && !exactMatch;
   const children = category ? all.filter((c) => c.parentId === category.id) : [];
   // A typed name whose field has closed: the pending subcategory (#28),
   // created with the entry at save.
@@ -649,8 +650,8 @@ export function EntryFormScreen({
                 />
               </View>
               <View style={styles.pickerCard}>
-                {/* The pinned 新增類別 row is always last, so every row above
-                    it wears a divider. */}
+                {/* A creation row, 建立「…」 or the pinned 新增類別, is always
+                    last, so every Category row above it wears a divider. */}
                 {filtered.map((c) => (
                   <Pressable
                     key={c.id}
@@ -666,10 +667,10 @@ export function EntryFormScreen({
                     <Text style={styles.pickerName}>{c.name}</Text>
                   </Pressable>
                 ))}
-                {trimmedQuery !== '' && !exactMatch ? (
+                {offersCreate ? (
                   <Pressable
                     accessibilityRole="button"
-                    style={[styles.pickerRow, styles.pickerRowDivided]}
+                    style={styles.pickerRow}
                     onPress={() => setCreatingName(trimmedQuery)}
                   >
                     <View style={styles.createGlyph}>
@@ -679,17 +680,20 @@ export function EntryFormScreen({
                   </Pressable>
                 ) : null}
                 {/* Pinned 新增類別 (#28): creation is discoverable before
-                    typing; type-to-create above stays. */}
-                <Pressable
-                  accessibilityRole="button"
-                  style={styles.pickerRow}
-                  onPress={() => setCreatingName(trimmedQuery)}
-                >
-                  <View style={styles.createGlyph}>
-                    <Plus size={13} color={theme.colors.iconDefault} strokeWidth={2} />
-                  </View>
-                  <Text style={styles.pickerName}>{strings.categories.add}</Text>
-                </Pressable>
+                    typing. While 建立「…」 is offered it steps aside (#165):
+                    both rows open the same editor with the same name. */}
+                {offersCreate ? null : (
+                  <Pressable
+                    accessibilityRole="button"
+                    style={styles.pickerRow}
+                    onPress={() => setCreatingName(trimmedQuery)}
+                  >
+                    <View style={styles.createGlyph}>
+                      <Plus size={13} color={theme.colors.iconDefault} strokeWidth={2} />
+                    </View>
+                    <Text style={styles.pickerName}>{strings.categories.add}</Text>
+                  </Pressable>
+                )}
               </View>
             </>
           )}

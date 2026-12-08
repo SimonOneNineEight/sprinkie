@@ -283,6 +283,21 @@ it('creates a category inline from an unmatched search', async () => {
   expect(screen.getByText('園藝')).toBeTruthy();
 });
 
+it('offers only 建立「…」 for an unmatched search, not the pinned 新增類別 too (#165)', async () => {
+  render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
+  fireEvent.press(await screen.findByLabelText('新增紀錄'));
+  expect(screen.getByText('新增類別')).toBeTruthy();
+
+  fireEvent.changeText(screen.getByPlaceholderText('類別'), '測試123');
+  expect(screen.getByText('建立「測試123」')).toBeTruthy();
+  expect(screen.queryByText('新增類別')).toBeNull();
+
+  // An exact match offers no 建立「…」, so the pinned row returns.
+  fireEvent.changeText(screen.getByPlaceholderText('類別'), '運動');
+  expect(screen.queryByText(/建立「/)).toBeNull();
+  expect(screen.getByText('新增類別')).toBeTruthy();
+});
+
 it('links an optional subcategory into the saved entry', async () => {
   render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
   fireEvent.press(await screen.findByLabelText('新增紀錄'));
@@ -321,6 +336,28 @@ it('creates a typed subcategory under the picked category at 儲存', async () =
   expect(body.name).toBe('晨跑');
   expect(body.parentId).toBe('c-sport');
   expect(body.color).toBe('#73B062');
+});
+
+it('draws the drag grip only where a card can be dragged (#165)', async () => {
+  listedEntries = api.world.entries['2026-08-19'] = [
+    { id: 'e1', date: '2026-08-19', position: 1, categoryId: 'c-sport', authorId: 'u1', content: encodeContent({ title: '晨跑', note: '' }) },
+    { id: 'e2', date: '2026-08-19', position: 2, categoryId: 'c-food', authorId: 'u1', content: encodeContent({ title: '午餐', note: '' }) },
+  ];
+  const view = render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
+  await screen.findByText('晨跑');
+  expect(screen.getAllByTestId('entry-card-grip')).toHaveLength(2);
+
+  // A Filter that leaves 午餐 out: the day is partial, nothing drags.
+  view.rerender(
+    <DayScreen
+      accessToken="tok"
+      categories={categories}
+      date="2026-08-19"
+      filter={{ categoryIds: ['c-sport'], subcategoryIds: [] }}
+    />,
+  );
+  expect(screen.queryByText('午餐')).toBeNull();
+  expect(screen.queryByTestId('entry-card-grip')).toBeNull();
 });
 
 it('rolls back and reports when persisting a reorder fails', async () => {
