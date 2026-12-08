@@ -8,6 +8,8 @@ package purge
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -33,19 +35,28 @@ type AuthAdmin interface {
 const GracePeriod = 30 * 24 * time.Hour
 
 // Run purges every account deactivated before the cutoff and returns how
-// many. The caller picks the cutoff (now minus GracePeriod in cmd/purge;
-// tests pass a future cutoff to stand in for elapsed time).
+// many it finished. The caller picks the cutoff (now minus GracePeriod in
+// cmd/purge; tests pass a future cutoff to stand in for elapsed time).
+//
+// One account that fails, run after run (Auth refusing its sign-in, say),
+// must not hold up the accounts behind it, which are owed their deletion
+// too: Run carries on past it and returns every failure, each naming its
+// account, which stays due for the next run.
 func Run(ctx context.Context, queries dbgen.Querier, store ObjectStore, auth AuthAdmin, cutoff time.Time) (int, error) {
 	due, err := queries.ListPurgeDue(ctx, pgtype.Timestamptz{Time: cutoff, Valid: true})
 	if err != nil {
 		return 0, err
 	}
+	purged := 0
+	var failures []error
 	for _, userID := range due {
 		if err := purgeOne(ctx, queries, store, auth, userID); err != nil {
-			return 0, err
+			failures = append(failures, fmt.Errorf("account %s: %w", userID, err))
+			continue
 		}
+		purged++
 	}
-	return len(due), nil
+	return purged, errors.Join(failures...)
 }
 
 func purgeOne(ctx context.Context, queries dbgen.Querier, store ObjectStore, auth AuthAdmin, userID string) error {
@@ -100,6 +111,7 @@ func purgeOne(ctx context.Context, queries dbgen.Querier, store ObjectStore, aut
 		"photos":     int64(len(photoRows)),
 		"entries":    entries,
 		"categories": children + parents,
+		"sign_in":    1,
 	})
 	if err := queries.InsertAccountAudit(ctx, dbgen.InsertAccountAuditParams{
 		UserID: userID,

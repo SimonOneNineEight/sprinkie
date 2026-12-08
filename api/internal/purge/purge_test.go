@@ -9,6 +9,7 @@ package purge_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -122,5 +123,46 @@ func TestRunKeepsTheAccountDueWhenSignInDeletionFails(t *testing.T) {
 	}
 	if deleted {
 		t.Error("user row deleted although the sign-in account survived")
+	}
+}
+
+// twoDue lists two accounts and records whose user row was deleted.
+type twoDue struct {
+	failQ
+	deleted *[]string
+}
+
+func (q twoDue) ListPurgeDue(context.Context, pgtype.Timestamptz) ([]string, error) {
+	return []string{"stuck", "next"}, nil
+}
+
+func (q twoDue) PurgeUserRow(_ context.Context, id string) (int64, error) {
+	*q.deleted = append(*q.deleted, id)
+	return 1, nil
+}
+
+// failFor refuses the sign-in deletion of one account only.
+type failFor struct{ id string }
+
+func (f failFor) DeleteUser(_ context.Context, id string) error {
+	if id == f.id {
+		return errors.New("boom")
+	}
+	return nil
+}
+
+func TestRunPurgesPastAnAccountThatKeepsFailing(t *testing.T) {
+	// One account whose sign-in Auth refuses on every run must not hold up
+	// the accounts behind it: they are owed their deletion too.
+	var deleted []string
+	purged, err := purge.Run(t.Context(), twoDue{deleted: &deleted}, stubStore{}, failFor{id: "stuck"}, time.Now())
+	if err == nil || !strings.Contains(err.Error(), "stuck") {
+		t.Fatalf("err = %v, want the stuck account's failure, naming it", err)
+	}
+	if purged != 1 {
+		t.Errorf("purged = %d, want 1", purged)
+	}
+	if len(deleted) != 1 || deleted[0] != "next" {
+		t.Errorf("user rows deleted = %v, want only next", deleted)
 	}
 }

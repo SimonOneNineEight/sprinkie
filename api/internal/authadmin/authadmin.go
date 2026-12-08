@@ -4,9 +4,11 @@
 package authadmin
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"time"
@@ -45,16 +47,21 @@ func (c *Client) DeleteUser(ctx context.Context, userID string) error {
 		return err
 	}
 	defer resp.Body.Close()
+	// Bounded: only an error's message is wanted, and a partial read still
+	// says enough, so a read error is ignored.
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
 	if resp.StatusCode == http.StatusNotFound {
-		var body struct {
+		var answer struct {
 			ErrorCode string `json:"error_code"`
 		}
-		if json.NewDecoder(resp.Body).Decode(&body) == nil && body.ErrorCode == "user_not_found" {
+		if json.Unmarshal(body, &answer) == nil && answer.ErrorCode == "user_not_found" {
 			return nil
 		}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return fmt.Errorf("auth DELETE %s responded %d", path, resp.StatusCode)
+		// Auth's own message goes into the error: the purge job's log is all
+		// an operator has to tell a bad key from a database constraint.
+		return fmt.Errorf("auth DELETE %s responded %d: %s", path, resp.StatusCode, bytes.TrimSpace(body))
 	}
 	return nil
 }

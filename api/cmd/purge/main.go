@@ -44,7 +44,7 @@ func main() {
 	auth := authadmin.New(cfg.SupabaseAuthURL, cfg.SupabaseSecretKey)
 	purged, err := purge.Run(ctx, dbgen.New(pool), store, auth, time.Now().Add(-purge.GracePeriod))
 	if err != nil {
-		logger.Error("purge", "error", err)
+		logger.Error("purge", "accounts", purged, "error", err)
 		os.Exit(1)
 	}
 	logger.Info("purge complete", "accounts", purged)

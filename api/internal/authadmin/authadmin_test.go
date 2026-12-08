@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -62,6 +63,16 @@ func TestDeleteUserRejectsOtherFailures(t *testing.T) {
 		if err := fakeAuth(t, status, nil).DeleteUser(context.Background(), "u-1"); err == nil {
 			t.Errorf("DeleteUser accepted a %d", status)
 		}
+	}
+}
+
+func TestDeleteUserReportsWhatAuthSaid(t *testing.T) {
+	// The purge job's log is all an operator has: a bad key and a database
+	// constraint both answer non-2xx, and only Auth's message tells them apart.
+	c := fakeAuthBody(t, http.StatusInternalServerError, `{"code":500,"msg":"Database error deleting user"}`, nil)
+	err := c.DeleteUser(context.Background(), "u-1")
+	if err == nil || !strings.Contains(err.Error(), "Database error deleting user") {
+		t.Fatalf("err = %v, want Auth's message in it", err)
 	}
 }
 

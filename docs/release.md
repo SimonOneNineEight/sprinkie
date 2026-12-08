@@ -85,8 +85,10 @@ Tell the PM to skip the year view. #51 replaces that surface outright.
 
    The purge runs as the Cloud Run Job `daily-wlog-purge` (Cloud Scheduler
    `daily-wlog-purge-daily`, 03:00 Asia/Taipei) from the same image, pinned
-   by digest, so the deploy above does **not** update it. When `api/cmd/purge`
-   or `api/internal/purge` changed, point the job at the new image. Besides the
+   by digest, so the deploy above does **not** update it. Point the job at the
+   new image after **every** API deploy: it builds from most of `api/`
+   (authadmin, config, storage, `gen/dbgen`, not just `cmd/purge` and
+   `internal/purge`), so judging which changes reach it is how it goes stale. Besides the
    service's env, it needs `SUPABASE_AUTH_URL` to delete sign-in accounts
    (#163) and refuses to start without it:
 
