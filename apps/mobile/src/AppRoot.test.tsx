@@ -540,7 +540,7 @@ describe('returning to the month view (#113)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -550,7 +550,7 @@ describe('returning to the month view (#113)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -590,7 +590,7 @@ describe('returning to the month view (#113)', () => {
       fireEvent.press(within(screen.getByTestId('date-picker-sheet')).getByText(String(target.getDate())));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -654,7 +654,7 @@ describe('the Entry view (#119)', () => {
       fireEvent.press(await screen.findByText('晨跑'));
     });
     expect(screen.getByText('編輯')).toBeTruthy();
-    expect(screen.queryByPlaceholderText('標題')).toBeNull();
+    expect(screen.queryByPlaceholderText('想記下什麼？')).toBeNull();
 
     await act(async () => {
       fireEvent.press(screen.getByLabelText('返回'));
@@ -707,7 +707,7 @@ describe('the Entry view (#119)', () => {
     await act(async () => {
       fireEvent.press(screen.getByText('編輯'));
     });
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), title);
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), title);
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -721,7 +721,7 @@ describe('the Entry view (#119)', () => {
 
     expect(await screen.findByText('夜跑')).toBeTruthy();
     expect(screen.getByText('編輯')).toBeTruthy();
-    expect(screen.queryByPlaceholderText('標題')).toBeNull();
+    expect(screen.queryByPlaceholderText('想記下什麼？')).toBeNull();
   });
 
   it('follows an Entry the form moved to another date, and backs out to that day', async () => {
@@ -762,7 +762,7 @@ describe('the Entry view (#119)', () => {
     await act(async () => {
       fireEvent.press(screen.getByText('編輯'));
     });
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
     await act(async () => {
       fireEvent.press(screen.getByText('取消'));
     });
@@ -902,7 +902,7 @@ describe('the Entry view (#119)', () => {
       fireEvent.press(within(screen.getByTestId('date-picker-sheet')).getByText(String(target.getDate())));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -919,7 +919,7 @@ describe('the Entry view (#119)', () => {
     await act(async () => {
       fireEvent.press(screen.getByText('編輯'));
     });
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
     fireEvent.press(screen.getByText('日期'));
     await act(async () => {
       fireEvent.press(within(screen.getByTestId('date-picker-sheet')).getByText(String(target.getDate())));
@@ -960,7 +960,7 @@ describe('the Entry view (#119)', () => {
     await act(async () => {
       fireEvent.press(screen.getByText('編輯'));
     });
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
     fireEvent.press(screen.getByText('日期'));
     await act(async () => {
       fireEvent.press(within(screen.getByTestId('date-picker-sheet')).getByText(String(target.getDate())));
@@ -1584,7 +1584,7 @@ describe('no Reminder on a day that already holds an Entry (#137)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), title);
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), title);
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -1933,7 +1933,7 @@ describe('tapping a Reminder (#140)', () => {
 
     expectFormFor('11月10日 星期二');
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -1968,7 +1968,7 @@ describe('tapping a Reminder (#140)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '還沒寫完');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '還沒寫完');
 
     await act(async () => {
       fakeNotifications.tap(tonight);
@@ -2023,7 +2023,7 @@ describe('tapping a Reminder (#140)', () => {
         fireEvent.press(screen.getByLabelText('新增紀錄'));
       });
       fireEvent.press(screen.getByText('運動'));
-      fireEvent.changeText(screen.getByPlaceholderText('標題'), '昨天的事');
+      fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '昨天的事');
 
       await act(async () => {
         fakeNotifications.tap(tonight);
@@ -2048,7 +2048,7 @@ describe('tapping a Reminder (#140)', () => {
       await launchOnYesterday();
       await openYesterdaysDayForm();
       fireEvent.press(screen.getByText('運動'));
-      fireEvent.changeText(screen.getByPlaceholderText('標題'), '昨天的事');
+      fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '昨天的事');
 
       await act(async () => {
         fakeNotifications.tap(tonight);
@@ -2180,7 +2180,7 @@ describe('the Reminder invite after a first Entry (#138)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), title);
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), title);
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -2379,7 +2379,7 @@ describe('the Reminder invite after a first Entry (#138)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -2413,7 +2413,7 @@ describe('the Reminder invite after a first Entry (#138)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     fireEvent.press(screen.getByText('運動'));
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -2814,7 +2814,7 @@ describe('the Onboarding (#139)', () => {
       fireEvent.press(screen.getByLabelText('新增紀錄'));
     });
     await press('運動');
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await press('儲存');
     expect(await screen.findByText(firstSaveLine)).toBeTruthy();
   });

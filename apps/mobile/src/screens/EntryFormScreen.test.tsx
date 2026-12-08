@@ -80,7 +80,7 @@ function renderForm(overrides: Partial<React.ComponentProps<typeof EntryFormScre
 
 async function fillAndSave() {
   fireEvent.press(screen.getByText('運動'));
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -164,7 +164,7 @@ describe('category step (#28)', () => {
     // The pending name renders in the category line like a confirmed pick.
     expect(screen.getByText('夜跑')).toBeTruthy();
 
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -213,7 +213,7 @@ describe('category step (#28)', () => {
     fireEvent.changeText(screen.getByPlaceholderText('子類別'), ' 健身房 ');
     fireEvent(screen.getByPlaceholderText('子類別'), 'blur');
 
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨練');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨練');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -233,7 +233,7 @@ describe('category step (#28)', () => {
     expect(screen.getByRole('button', { name: '夜跑' })).toHaveStyle(selectedPill);
     expect(screen.getByRole('button', { name: '健身房' })).not.toHaveStyle(selectedPill);
 
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -250,7 +250,7 @@ describe('category step (#28)', () => {
     fireEvent.changeText(screen.getByPlaceholderText('子類別'), '   ');
     fireEvent(screen.getByPlaceholderText('子類別'), 'blur');
 
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -268,7 +268,7 @@ describe('category step (#28)', () => {
     fireEvent.press(screen.getByText('運動'));
     fireEvent.press(screen.getByLabelText('新增子類別'));
     fireEvent.changeText(screen.getByPlaceholderText('子類別'), '夜跑');
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -315,7 +315,7 @@ describe('category step (#28)', () => {
     ]);
     // The sheet closes into the chosen-category state.
     expect(screen.getByText('閱讀')).toBeTruthy();
-    expect(screen.getByPlaceholderText('標題')).toBeTruthy();
+    expect(screen.getByPlaceholderText('想記下什麼？')).toBeTruthy();
   });
 
   it('a subcategory made in the sheet selects its parent and itself', async () => {
@@ -336,7 +336,7 @@ describe('category step (#28)', () => {
     // The form lands on 運動 refined by the new 夜跑.
     expect(screen.getByText('運動')).toBeTruthy();
     expect(screen.getByText('夜跑')).toBeTruthy();
-    expect(screen.getByPlaceholderText('標題')).toBeTruthy();
+    expect(screen.getByPlaceholderText('想記下什麼？')).toBeTruthy();
   });
 });
 
@@ -362,7 +362,7 @@ describe('title and note fields (#115)', () => {
     renderForm();
     fireEvent.press(screen.getByText('運動'));
 
-    const title = screen.getByPlaceholderText('標題');
+    const title = screen.getByPlaceholderText('想記下什麼？');
     expect(title.props.multiline).toBe(true);
     expect(title.props.maxLength).toBe(80);
   });
@@ -377,13 +377,13 @@ describe('title and note fields (#115)', () => {
     const focus = jest.mocked(TextInput.prototype.focus);
     focus.mockClear();
 
-    const title = screen.getByPlaceholderText('標題');
+    const title = screen.getByPlaceholderText('想記下什麼？');
     expect(title.props.returnKeyType).toBe('next');
     expect(title.props.submitBehavior).toBe('submit');
     fireEvent.changeText(title, '晨跑');
     fireEvent(title, 'submitEditing');
 
-    expect(focus.mock.contexts.at(-1)?.props.placeholder).toBe('備註（選填）');
+    expect(focus.mock.contexts.at(-1)?.props.placeholder).toBe('再多寫一些（選填）');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -394,8 +394,8 @@ describe('title and note fields (#115)', () => {
     renderForm();
     fireEvent.press(screen.getByText('運動'));
 
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑\n河濱\r\n十公里');
-    expect(screen.getByPlaceholderText('標題').props.value).toBe('晨跑 河濱 十公里');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑\n河濱\r\n十公里');
+    expect(screen.getByPlaceholderText('想記下什麼？').props.value).toBe('晨跑 河濱 十公里');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -419,7 +419,7 @@ describe('title and note fields (#115)', () => {
       },
     });
 
-    expect(screen.getByPlaceholderText('標題').props.value).toBe('晨跑 河濱 十公里');
+    expect(screen.getByPlaceholderText('想記下什麼？').props.value).toBe('晨跑 河濱 十公里');
     await act(async () => {
       fireEvent.press(screen.getByText('儲存'));
     });
@@ -440,7 +440,7 @@ describe('title and note fields (#115)', () => {
     renderForm();
     fireEvent.press(screen.getByText('運動'));
 
-    const note = screen.getByPlaceholderText('備註（選填）');
+    const note = screen.getByPlaceholderText('再多寫一些（選填）');
     const style = StyleSheet.flatten(note.props.style);
     expect(style.minHeight).toBe(linesTall(style, 5));
     expect(style.maxHeight).toBe(linesTall(style, 5));
@@ -451,7 +451,7 @@ describe('title and note fields (#115)', () => {
     renderForm();
     fireEvent.press(screen.getByText('運動'));
 
-    const title = screen.getByPlaceholderText('標題');
+    const title = screen.getByPlaceholderText('想記下什麼？');
     const style = StyleSheet.flatten(title.props.style);
     expect(style.height).toBeUndefined();
     expect(style.minHeight).toBe(linesTall(style, 1));
@@ -638,7 +638,7 @@ describe('photos (#44)', () => {
           renderForm({ onDone });
 
           await pickFromLibrary(['file:///a.heic', 'file:///b.heic']);
-          fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+          fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
           await pressSave();
           await wait(300);
 
@@ -660,7 +660,7 @@ describe('photos (#44)', () => {
           renderForm();
 
           await pickFromLibrary(['file:///a.heic', 'file:///b.heic']);
-          fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+          fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
           await photos.finish('file:///a.heic');
           await pressSave();
           await wait(300);
@@ -682,7 +682,7 @@ describe('photos (#44)', () => {
         renderForm();
 
         await pickFromLibrary(['file:///a.heic', 'file:///b.heic']);
-        fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
+        fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
         await act(async () => {
           fireEvent.press(screen.getByText('儲存'));
         });
@@ -809,7 +809,7 @@ describe('photos (#44)', () => {
       // Inert beneath it: tapping the chosen category, which normally
       // reopens the picker, changes nothing.
       fireEvent.press(screen.getByText('運動'));
-      expect(screen.getByPlaceholderText('標題')).toBeTruthy();
+      expect(screen.getByPlaceholderText('想記下什麼？')).toBeTruthy();
       expect(onDone).not.toHaveBeenCalled();
 
       await act(async () => {
@@ -1020,7 +1020,7 @@ describe('title length (#90)', () => {
     // An imported journal carries titles up to 72 characters, because a whole
     // thought gets written as the title. At 40 the field truncates such a
     // title the next time the entry is opened, losing text already saved.
-    const title = screen.getByPlaceholderText('標題');
+    const title = screen.getByPlaceholderText('想記下什麼？');
     expect(title.props.maxLength).toBe(80);
 
     const long = '今天晚餐做了泡菜炒飯，原本都覺得很好吃，但最後吃一吃覺得荷包蛋好像臭掉了…可惡';
@@ -1049,7 +1049,7 @@ describe('the manual pass, without a device (#109)', () => {
   it('deselects on a tap of the collapsed Category row, back to the list', () => {
     renderForm({ categories: [...categories, { ...cat.food, position: 2 }] });
     fireEvent.press(screen.getByText('運動'));
-    expect(screen.getByPlaceholderText('標題')).toBeTruthy();
+    expect(screen.getByPlaceholderText('想記下什麼？')).toBeTruthy();
     expect(screen.queryByText('美食')).toBeNull();
 
     fireEvent.press(screen.getByText('運動'));
@@ -1059,8 +1059,8 @@ describe('the manual pass, without a device (#109)', () => {
     expect(screen.getByText('運動')).toBeTruthy();
     expect(screen.getByText('美食')).toBeTruthy();
     expect(screen.getByText('新增類別')).toBeTruthy();
-    expect(screen.queryByPlaceholderText('標題')).toBeNull();
-    expect(screen.queryByPlaceholderText('備註（選填）')).toBeNull();
+    expect(screen.queryByPlaceholderText('想記下什麼？')).toBeNull();
+    expect(screen.queryByPlaceholderText('再多寫一些（選填）')).toBeNull();
     expect(screen.getByRole('button', { name: '儲存' })).toBeDisabled();
   });
 
@@ -1085,7 +1085,7 @@ describe('the manual pass, without a device (#109)', () => {
     // One exists now, chosen into the form; 儲存 waits only for the title.
     expect(screen.getByText('閱讀')).toBeTruthy();
     expect(save()).toBeDisabled();
-    fireEvent.changeText(screen.getByPlaceholderText('標題'), '讀完一本書');
+    fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '讀完一本書');
     expect(save()).toBeEnabled();
     await act(async () => {
       fireEvent.press(save());

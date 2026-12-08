@@ -38,8 +38,8 @@ it('keeps a failed save as a draft, resurfaces it after relaunch, and clears it 
   const first = render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
   fireEvent.press(await screen.findByLabelText('新增紀錄'));
   fireEvent.press(screen.getByText('運動'));
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
-  fireEvent.changeText(screen.getByPlaceholderText('備註（選填）'), '河濱公園');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
+  fireEvent.changeText(screen.getByPlaceholderText('再多寫一些（選填）'), '河濱公園');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -65,8 +65,8 @@ it('keeps a failed save as a draft, resurfaces it after relaunch, and clears it 
   });
 
   // Prefilled from the draft.
-  expect(screen.getByPlaceholderText('標題').props.value).toBe('晨跑');
-  expect(screen.getByPlaceholderText('備註（選填）').props.value).toBe('河濱公園');
+  expect(screen.getByPlaceholderText('想記下什麼？').props.value).toBe('晨跑');
+  expect(screen.getByPlaceholderText('再多寫一些（選填）').props.value).toBe('河濱公園');
   expect(screen.getByText('運動')).toBeTruthy();
 
   await act(async () => {
@@ -95,8 +95,8 @@ it('pushes edits made to a kept draft onto the replayed Entry instead of losing 
   const first = render(<DayScreen accessToken="tok" categories={categories} date="2026-08-19" />);
   fireEvent.press(await screen.findByLabelText('新增紀錄'));
   fireEvent.press(screen.getByText('運動'));
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '晨跑');
-  fireEvent.changeText(screen.getByPlaceholderText('備註（選填）'), '河濱公園');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '晨跑');
+  fireEvent.changeText(screen.getByPlaceholderText('再多寫一些（選填）'), '河濱公園');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -122,7 +122,7 @@ it('pushes edits made to a kept draft onto the replayed Entry instead of losing 
   await act(async () => {
     fireEvent.press(row);
   });
-  fireEvent.changeText(screen.getByPlaceholderText('備註（選填）'), '河濱公園，夜騎');
+  fireEvent.changeText(screen.getByPlaceholderText('再多寫一些（選填）'), '河濱公園，夜騎');
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));
   });
@@ -150,7 +150,7 @@ it('keeps a failed edit pinned to its Entry and retries as an update', async () 
   await act(async () => {
     fireEvent.press(screen.getByText('編輯'));
   });
-  fireEvent.changeText(screen.getByPlaceholderText('標題'), '夜跑');
+  fireEvent.changeText(screen.getByPlaceholderText('想記下什麼？'), '夜跑');
   api.failures.entryWrites = true;
   await act(async () => {
     fireEvent.press(screen.getByText('儲存'));

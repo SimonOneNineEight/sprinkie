@@ -648,7 +648,7 @@ section is only ever verified here.
 | --- | --- | --- |
 | KB.1 | Entry form, tap the Category search | The field rises clear of the keyboard, with the list still readable beneath it |
 | KB.2 | Entry form on a chosen Category, tap 子類別 | The pill's field rises clear |
-| KB.3 | Entry form, tap 標題 and type past three lines | Rises clear, and stays clear as it grows |
+| KB.3 | Entry form, tap the title field (想記下什麼？) and type past three lines | Rises clear, and stays clear as it grows |
 | KB.4 | Entry form, tap the note and type past five lines | Stays clear while it scrolls inside itself, rather than sliding back under |
 | KB.5 | Category editor, tap 名稱 | The sheet makes room; the field and its preview icon stay visible |
 | KB.6 | Color drawer, tap the hex readout | The drawer rises, and the saturation area stays visible while you type |
