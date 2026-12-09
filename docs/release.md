@@ -419,8 +419,8 @@ Data collected, linked to identity:
   functionality.
 - **Usage data → Product interaction**, linked to identity, purpose
   **Analytics** (#170): which Onboarding pages a User saw, where they tapped
-  略過, whether page 4 ended in a save or 稍後再寫, when, and the phone's UTC
-  offset. Stored in our own Supabase (`onboarding_events`), never shared,
+  略過, whether page 4 ended in a save or 稍後再寫, when, and the phone's
+  time-zone offset from UTC. Stored in our own Supabase (`onboarding_events`), never shared,
   removed by the purge. Read only through `api/analytics/onboarding-funnel.sql`.
 - No analytics SDK, no advertising, no tracking (in Apple's sense: nothing
   is combined with other companies' data). Sentry collects crash

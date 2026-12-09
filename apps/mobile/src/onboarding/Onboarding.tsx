@@ -16,7 +16,7 @@ import { useStrings } from '../i18n/AppLanguageProvider';
 import { Pressable } from '../theme/press';
 import { createStyles } from '../theme';
 
-import { recordOnboardingStep } from './onboardingEvents';
+import { sendOnboardingEvent } from './onboardingEvents';
 import { Animated, useAnimatedStyle, useSharedValue } from './reanimated';
 import { sampleCategories, sampleMonth, sampleYearMonth } from './sample';
 
@@ -42,9 +42,11 @@ const TITLE_LINES = 3;
 // 2026-11-16 (DESIGN.md): pages 1–3 put the sample on a raised card with
 // the copy centred under it, page 4 is a sheet over today's month.
 //
-// Each step is sent to the Onboarding funnel (#170) with its 1-based page:
+// Each event goes to the Onboarding funnel (#170) with its 1-based page:
 // every page as it appears, 略過 with the page it was tapped on, and how
-// page 4 ends.
+// page 4 ends. The server takes pages 1-4 only, so a fourth introduction
+// page needs the API and the onboarding_events CHECK widened first, or its
+// events are dropped without a word.
 export function Onboarding({ accessToken, categories, onSaved, onLater }: Props) {
   const strings = useStrings();
   const introPages = strings.onboarding.pages.length;
@@ -52,7 +54,7 @@ export function Onboarding({ accessToken, categories, onSaved, onLater }: Props)
   // The token refreshes while a page is open; a fresh one must not count
   // the page as shown twice, so only a page change sends pageShown.
   const pageShown = useEffectEvent((shown: number) => {
-    recordOnboardingStep(accessToken, { event: 'pageShown', page: shown + 1 });
+    sendOnboardingEvent(accessToken, { event: 'pageShown', page: shown + 1 });
   });
   useEffect(() => {
     pageShown(page);
@@ -63,11 +65,11 @@ export function Onboarding({ accessToken, categories, onSaved, onLater }: Props)
         accessToken={accessToken}
         categories={categories}
         onSaved={(date) => {
-          recordOnboardingStep(accessToken, { event: 'saved' });
+          sendOnboardingEvent(accessToken, { event: 'saved' });
           onSaved(date);
         }}
         onLater={() => {
-          recordOnboardingStep(accessToken, { event: 'later' });
+          sendOnboardingEvent(accessToken, { event: 'later' });
           onLater();
         }}
       />
@@ -79,7 +81,7 @@ export function Onboarding({ accessToken, categories, onSaved, onLater }: Props)
       onNext={() => setPage(page + 1)}
       onBack={() => setPage(page - 1)}
       onSkip={() => {
-        recordOnboardingStep(accessToken, { event: 'skipped', page: page + 1 });
+        sendOnboardingEvent(accessToken, { event: 'skipped', page: page + 1 });
         setPage(introPages);
       }}
     />

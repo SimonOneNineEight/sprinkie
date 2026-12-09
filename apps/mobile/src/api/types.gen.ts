@@ -340,7 +340,7 @@ export interface paths {
         put?: never;
         /**
          * Record one step of the signed-in User's Onboarding
-         * @description The Onboarding funnel (#170): which pages a new User saw, where they tapped Skip, and how page 4 ended. The app sends each event once and drops it if the send fails, so the record can undercount but never blocks the Onboarding. Stored with the account and deleted by the purge; read only by the funnel query in api/analytics.
+         * @description The Onboarding funnel (#170): which pages a new User saw, where they tapped Skip, and how page 4 ended. The app sends each event as it happens and drops it if the send fails, so the record can undercount but never blocks the Onboarding. A relaunch mid-way starts again from page 1, so its pages are shown, and sent, again. Stored with the account and deleted by the purge; read only by the funnel query in api/analytics.
          */
         post: operations["recordOnboardingEvent"];
         delete?: never;
