@@ -49,6 +49,9 @@ where user_id = @user_id::uuid;
 -- name: PurgeUserColorRecents :execrows
 delete from color_recents where user_id = @user_id::uuid;
 
+-- name: PurgeUserOnboardingEvents :execrows
+delete from onboarding_events where user_id = @user_id::uuid;
+
 -- name: PurgeUserJournal :execrows
 delete from journals where owner_id = @user_id::uuid;
 

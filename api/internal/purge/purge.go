@@ -1,8 +1,8 @@
 // Package purge runs the account purge (#15): permanent deletion of every
 // deactivated account whose 30-day grace has elapsed, cascading through
-// Entries, Categories, stored photo files, and the Supabase Auth user. Run by cmd/purge on a
-// schedule; a run interrupted midway finishes on the next one, because every
-// cascade step is idempotent.
+// Entries, Categories, Onboarding events, stored photo files, and the
+// Supabase Auth user. Run by cmd/purge on a schedule; a run interrupted
+// midway finishes on the next one, because every cascade step is idempotent.
 package purge
 
 import (
@@ -88,6 +88,9 @@ func purgeOne(ctx context.Context, queries dbgen.Querier, store ObjectStore, aut
 		return err
 	}
 	if _, err := queries.PurgeUserColorRecents(ctx, userID); err != nil {
+		return err
+	}
+	if _, err := queries.PurgeUserOnboardingEvents(ctx, userID); err != nil {
 		return err
 	}
 	if _, err := queries.PurgeUserJournal(ctx, userID); err != nil {

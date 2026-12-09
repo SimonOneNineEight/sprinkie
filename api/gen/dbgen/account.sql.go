@@ -196,6 +196,18 @@ func (q *Queries) PurgeUserJournal(ctx context.Context, userID string) (int64, e
 	return result.RowsAffected(), nil
 }
 
+const purgeUserOnboardingEvents = `-- name: PurgeUserOnboardingEvents :execrows
+delete from onboarding_events where user_id = $1::uuid
+`
+
+func (q *Queries) PurgeUserOnboardingEvents(ctx context.Context, userID string) (int64, error) {
+	result, err := q.db.Exec(ctx, purgeUserOnboardingEvents, userID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const purgeUserParentCategories = `-- name: PurgeUserParentCategories :execrows
 delete from categories
 where user_id = $1::uuid

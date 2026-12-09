@@ -982,6 +982,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /onboarding-events:
+    post:
+      operationId: recordOnboardingEvent
+      summary: Record one step of the signed-in User's Onboarding
+      description: >
+        The Onboarding funnel (#170): which pages a new User saw, where they
+        tapped Skip, and how page 4 ended. The app sends each event once and
+        drops it if the send fails, so the record can undercount but never
+        blocks the Onboarding. Stored with the account and deleted by the
+        purge; read only by the funnel query in api/analytics.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingEvent"
+      responses:
+        "204":
+          description: The event is recorded.
+        "400":
+          description: >
+            page is missing on pageShown or skipped, present on saved or
+            later, or out of range.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Recording the event failed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
   securitySchemes:
     bearerAuth:
@@ -1333,6 +1374,32 @@ components:
           description: >
             The Cloud Run revision that answered (its K_REVISION). Absent off
             Cloud Run.
+    OnboardingEvent:
+      type: object
+      required:
+        - event
+        - utcOffsetMinutes
+      properties:
+        event:
+          type: string
+          enum: ["pageShown", "skipped", "saved", "later"]
+          description: >
+            pageShown as each page appears; skipped when Skip is tapped;
+            saved or later as page 4 ends with a save or 稍後再寫.
+        page:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: >
+            1-based page (1-3 introduce the app, 4 writes the first Entry).
+            Required for pageShown and skipped, absent otherwise.
+        utcOffsetMinutes:
+          type: integer
+          minimum: -840
+          maximum: 840
+          description: >
+            The phone's UTC offset at the event, east positive (+480 in
+            Taiwan), so the funnel can tell the User's calendar days apart.
     SaveColorRecent:
       type: object
       required:

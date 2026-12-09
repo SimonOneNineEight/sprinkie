@@ -31,6 +31,30 @@ func (e HealthStatus) Valid() bool {
 	}
 }
 
+// Defines values for OnboardingEventEvent.
+const (
+	Later     OnboardingEventEvent = "later"
+	PageShown OnboardingEventEvent = "pageShown"
+	Saved     OnboardingEventEvent = "saved"
+	Skipped   OnboardingEventEvent = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the OnboardingEventEvent enum.
+func (e OnboardingEventEvent) Valid() bool {
+	switch e {
+	case Later:
+		return true
+	case PageShown:
+		return true
+	case Saved:
+		return true
+	case Skipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProvisionMeLanguage.
 const (
 	En   ProvisionMeLanguage = "en"
@@ -156,6 +180,21 @@ type MonthDay struct {
 type MonthDots struct {
 	Days []MonthDay `json:"days"`
 }
+
+// OnboardingEvent defines model for OnboardingEvent.
+type OnboardingEvent struct {
+	// Event pageShown as each page appears; skipped when Skip is tapped; saved or later as page 4 ends with a save or 稍後再寫.
+	Event OnboardingEventEvent `json:"event"`
+
+	// Page 1-based page (1-3 introduce the app, 4 writes the first Entry). Required for pageShown and skipped, absent otherwise.
+	Page *int `json:"page,omitempty"`
+
+	// UtcOffsetMinutes The phone's UTC offset at the event, east positive (+480 in Taiwan), so the funnel can tell the User's calendar days apart.
+	UtcOffsetMinutes int `json:"utcOffsetMinutes"`
+}
+
+// OnboardingEventEvent pageShown as each page appears; skipped when Skip is tapped; saved or later as page 4 ends with a save or 稍後再寫.
+type OnboardingEventEvent string
 
 // Photo defines model for Photo.
 type Photo struct {
@@ -339,6 +378,9 @@ type PresignPhotosJSONRequestBody = PresignPhotos
 // ProvisionMeJSONRequestBody defines body for ProvisionMe for application/json ContentType.
 type ProvisionMeJSONRequestBody = ProvisionMe
 
+// RecordOnboardingEventJSONRequestBody defines body for RecordOnboardingEvent for application/json ContentType.
+type RecordOnboardingEventJSONRequestBody = OnboardingEvent
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// CreateCategory Create a Category or Subcategory
@@ -398,6 +440,9 @@ type ServerInterface interface {
 	// GetMonth A month's dot structure in one call
 	// (GET /months/{month})
 	GetMonth(w http.ResponseWriter, r *http.Request, month string, params GetMonthParams)
+	// RecordOnboardingEvent Record one step of the signed-in User's Onboarding
+	// (POST /onboarding-events)
+	RecordOnboardingEvent(w http.ResponseWriter, r *http.Request)
 	// DeletePhoto Delete a photo
 	// (DELETE /photos/{id})
 	DeletePhoto(w http.ResponseWriter, r *http.Request, id string)
@@ -521,6 +566,12 @@ func (_ Unimplemented) ReactivateMe(w http.ResponseWriter, r *http.Request) {
 // GetMonth A month's dot structure in one call
 // (GET /months/{month})
 func (_ Unimplemented) GetMonth(w http.ResponseWriter, r *http.Request, month string, params GetMonthParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RecordOnboardingEvent Record one step of the signed-in User's Onboarding
+// (POST /onboarding-events)
+func (_ Unimplemented) RecordOnboardingEvent(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1005,6 +1056,20 @@ func (siw *ServerInterfaceWrapper) GetMonth(w http.ResponseWriter, r *http.Reque
 	handler.ServeHTTP(w, r)
 }
 
+// RecordOnboardingEvent operation middleware
+func (siw *ServerInterfaceWrapper) RecordOnboardingEvent(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RecordOnboardingEvent(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // DeletePhoto operation middleware
 func (siw *ServerInterfaceWrapper) DeletePhoto(w http.ResponseWriter, r *http.Request) {
 
@@ -1287,6 +1352,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Delete(options.BaseURL+"/color-recents/{hex}", wrapper.ForgetColorRecent)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/onboarding-events", wrapper.RecordOnboardingEvent)
 	})
 
 	return r
@@ -2515,6 +2583,64 @@ func (response GetMonth500JSONResponse) VisitGetMonthResponse(w http.ResponseWri
 	return err
 }
 
+type RecordOnboardingEventRequestObject struct {
+	Body *RecordOnboardingEventJSONRequestBody
+}
+
+type RecordOnboardingEventResponseObject interface {
+	VisitRecordOnboardingEventResponse(w http.ResponseWriter) error
+}
+
+type RecordOnboardingEvent204Response struct {
+}
+
+func (response RecordOnboardingEvent204Response) VisitRecordOnboardingEventResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type RecordOnboardingEvent400JSONResponse Error
+
+func (response RecordOnboardingEvent400JSONResponse) VisitRecordOnboardingEventResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RecordOnboardingEvent401JSONResponse Error
+
+func (response RecordOnboardingEvent401JSONResponse) VisitRecordOnboardingEventResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RecordOnboardingEvent500JSONResponse Error
+
+func (response RecordOnboardingEvent500JSONResponse) VisitRecordOnboardingEventResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type DeletePhotoRequestObject struct {
 	Id string `json:"id"`
 }
@@ -2697,6 +2823,9 @@ type StrictServerInterface interface {
 	// GetMonth A month's dot structure in one call
 	// (GET /months/{month})
 	GetMonth(ctx context.Context, request GetMonthRequestObject) (GetMonthResponseObject, error)
+	// RecordOnboardingEvent Record one step of the signed-in User's Onboarding
+	// (POST /onboarding-events)
+	RecordOnboardingEvent(ctx context.Context, request RecordOnboardingEventRequestObject) (RecordOnboardingEventResponseObject, error)
 	// DeletePhoto Delete a photo
 	// (DELETE /photos/{id})
 	DeletePhoto(ctx context.Context, request DeletePhotoRequestObject) (DeletePhotoResponseObject, error)
@@ -3289,6 +3418,37 @@ func (sh *strictHandler) GetMonth(w http.ResponseWriter, r *http.Request, month 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetMonthResponseObject); ok {
 		if err := validResponse.VisitGetMonthResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RecordOnboardingEvent operation middleware
+func (sh *strictHandler) RecordOnboardingEvent(w http.ResponseWriter, r *http.Request) {
+	var request RecordOnboardingEventRequestObject
+
+	var body RecordOnboardingEventJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RecordOnboardingEvent(ctx, request.(RecordOnboardingEventRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RecordOnboardingEvent")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RecordOnboardingEventResponseObject); ok {
+		if err := validResponse.VisitRecordOnboardingEventResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
