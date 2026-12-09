@@ -179,6 +179,14 @@ export function deleteCategory(accessToken: string, id: string): Promise<void> {
   return request<void>(accessToken, `/categories/${id}`, { method: 'DELETE' });
 }
 
+export type OnboardingEvent =
+  paths['/onboarding-events']['post']['requestBody']['content']['application/json'];
+
+/** One step of the Onboarding funnel (#170). */
+export function recordOnboardingEvent(accessToken: string, event: OnboardingEvent): Promise<void> {
+  return request<void>(accessToken, '/onboarding-events', { method: 'POST', body: event });
+}
+
 type ColorRecents = paths['/color-recents']['get']['responses']['200']['content']['application/json'];
 
 /** Saved custom colors, most-recent first (the color drawer's recents row). */

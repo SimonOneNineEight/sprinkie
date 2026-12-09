@@ -329,6 +329,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record one step of the signed-in User's Onboarding
+         * @description The Onboarding funnel (#170): which pages a new User saw, where they tapped Skip, and how page 4 ended. The app sends each event once and drops it if the send fails, so the record can undercount but never blocks the Onboarding. Stored with the account and deleted by the purge; read only by the funnel query in api/analytics.
+         */
+        post: operations["recordOnboardingEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -478,6 +498,17 @@ export interface components {
             schemaVersion: number;
             /** @description The Cloud Run revision that answered (its K_REVISION). Absent off Cloud Run. */
             revision?: string;
+        };
+        OnboardingEvent: {
+            /**
+             * @description pageShown as each page appears; skipped when Skip is tapped; saved or later as page 4 ends with a save or 稍後再寫.
+             * @enum {string}
+             */
+            event: "pageShown" | "skipped" | "saved" | "later";
+            /** @description 1-based page (1-3 introduce the app, 4 writes the first Entry). Required for pageShown and skipped, absent otherwise. */
+            page?: number;
+            /** @description The phone's UTC offset at the event, east positive (+480 in Taiwan), so the funnel can tell the User's calendar days apart. */
+            utcOffsetMinutes: number;
         };
         SaveColorRecent: {
             /** @description Hex color (#RRGGBB) the User committed from the color drawer. Fully free per the ratified color decision; preset picks are not saved (the presets row is always visible anyway). */
@@ -1574,6 +1605,55 @@ export interface operations {
                 };
             };
             /** @description Forgetting the color failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    recordOnboardingEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingEvent"];
+            };
+        };
+        responses: {
+            /** @description The event is recorded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description page is missing on pageShown or skipped, present on saved or later, or out of range. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Recording the event failed. */
             500: {
                 headers: {
                     [name: string]: unknown;

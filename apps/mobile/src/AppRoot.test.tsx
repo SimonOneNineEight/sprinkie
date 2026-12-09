@@ -2888,6 +2888,86 @@ describe('the Onboarding (#139)', () => {
     expect(await screen.findByText(page1)).toBeTruthy();
   });
 
+  describe('the funnel (#170)', () => {
+    /** What the funnel received, without the offset every event carries. */
+    const steps = () => api.onboardingEvents().map(({ utcOffsetMinutes: _, ...step }) => step);
+
+    it('sends every page as it appears, 略過 with its page, and 稍後再寫', async () => {
+      launch();
+      await screen.findByText(page1);
+      await press('下一步');
+      await press('返回');
+      await press('下一步');
+      await press('略過');
+      await press('稍後再寫');
+      await screen.findByLabelText('新增紀錄');
+
+      expect(steps()).toEqual([
+        { event: 'pageShown', page: 1 },
+        { event: 'pageShown', page: 2 },
+        { event: 'pageShown', page: 1 },
+        { event: 'pageShown', page: 2 },
+        { event: 'skipped', page: 2 },
+        { event: 'pageShown', page: 4 },
+        { event: 'later' },
+      ]);
+      // East positive, as the server counts it: +480 in Taiwan.
+      const offset = -new Date().getTimezoneOffset();
+      expect(api.onboardingEvents().every((e) => e.utcOffsetMinutes === offset)).toBe(true);
+    });
+
+    it('sends saved once the first Entry is kept', async () => {
+      launch();
+      await screen.findByText(page1);
+      await press('下一步');
+      await press('下一步');
+      await press('下一步');
+      fireEvent.changeText(screen.getByPlaceholderText(placeholder), '晨跑');
+      await press('運動');
+      await press('收藏這一刻');
+      await screen.findByLabelText('新增紀錄');
+
+      expect(steps()).toEqual([
+        { event: 'pageShown', page: 1 },
+        { event: 'pageShown', page: 2 },
+        { event: 'pageShown', page: 3 },
+        { event: 'pageShown', page: 4 },
+        { event: 'saved' },
+      ]);
+    });
+
+    it('counts a page once when the session refreshes while it is open', async () => {
+      launch();
+      await screen.findByText(page1);
+      await press('下一步');
+      const refreshed = { access_token: 'token-refreshed', user: { id: 'u1' } };
+      mockAuthState.session = refreshed;
+      await act(async () => {
+        mockAuthState.listeners.forEach((listener) => listener('TOKEN_REFRESHED', refreshed));
+      });
+      expect(screen.getByText(page2)).toBeTruthy();
+
+      expect(steps()).toEqual([
+        { event: 'pageShown', page: 1 },
+        { event: 'pageShown', page: 2 },
+      ]);
+    });
+
+    it('carries on without a word when the funnel cannot be reached', async () => {
+      launch({ failures: { onboardingEvents: true } });
+      await screen.findByText(page1);
+      await press('略過');
+      fireEvent.changeText(screen.getByPlaceholderText(placeholder), '晨跑');
+      await press('運動');
+      await press('收藏這一刻');
+
+      expect(await screen.findByLabelText('新增紀錄')).toBeTruthy();
+      expect(api.entryPosts()).toHaveLength(1);
+      expect(screen.queryByText('儲存失敗，請再試一次')).toBeNull();
+      expect(api.onboardingEvents()).toHaveLength(4);
+    });
+  });
+
   it('opens the month view when /me cannot be reached, and offers it on a later launch', async () => {
     launch({ failures: { meReads: true } });
     expect(await screen.findByLabelText('新增紀錄')).toBeTruthy();
