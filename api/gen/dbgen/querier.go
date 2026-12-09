@@ -56,6 +56,7 @@ type Querier interface {
 	// lost-response retry this guards is unaffected, and the kept draft
 	// self-heals on the next try.
 	InsertEntry(ctx context.Context, arg InsertEntryParams) (InsertEntryRow, error)
+	InsertOnboardingEvent(ctx context.Context, arg InsertOnboardingEventParams) error
 	// One statement so a batch registers all-or-nothing, with the per-Entry cap
 	// re-checked inside it: under a concurrent register the count subquery sees
 	// the committed rows, the guard fails, and zero rows come back. The cap
@@ -110,6 +111,7 @@ type Querier interface {
 	// interrupted midway finishes on the next run.
 	PurgeUserEntries(ctx context.Context, userID string) (int64, error)
 	PurgeUserJournal(ctx context.Context, userID string) (int64, error)
+	PurgeUserOnboardingEvents(ctx context.Context, userID string) (int64, error)
 	PurgeUserParentCategories(ctx context.Context, userID string) (int64, error)
 	PurgeUserRow(ctx context.Context, userID string) (int64, error)
 	ReactivateAccount(ctx context.Context, userID string) (int64, error)

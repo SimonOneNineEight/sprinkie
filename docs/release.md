@@ -417,7 +417,13 @@ Data collected, linked to identity:
 - **Identifiers / contact info**: account id and email (via Apple, Google or
   email-and-password sign-in through Supabase Auth). Purpose: app
   functionality.
-- No analytics SDK, no advertising, no tracking. Sentry collects crash
+- **Usage data → Product interaction**, linked to identity, purpose
+  **Analytics** (#170): which Onboarding pages a User saw, where they tapped
+  略過, whether page 4 ended in a save or 稍後再寫, when, and the phone's
+  time-zone offset from UTC. Stored in our own Supabase (`onboarding_events`), never shared,
+  removed by the purge. Read only through `api/analytics/onboarding-funnel.sql`.
+- No analytics SDK, no advertising, no tracking (in Apple's sense: nothing
+  is combined with other companies' data). Sentry collects crash
   data (not linked to identity beyond what a crash trace carries).
 - Account deletion: in-app (設定 → 刪除帳號), 30-day grace, then permanent
   purge, the Supabase Auth user included (#163) — App Store guideline
@@ -451,6 +457,10 @@ phone, or an English user's 設定 links land on a 404.
   before the site is published.
 - The legal pages and support page (zh-Hant revised, English added) approved by
   Simon and the PM, then published.
+- #170: the `onboarding_events` migration and the API deployed, and the
+  policy sentence approved with the rest of the legal pages, before the
+  `1.0.0` build. An app that sends before the API knows the route only
+  loses those events; it never shows an error.
 - A `1.0.0` build on both phones.
 - The App Store listing in zh-Hant and English (U.S.): screenshots, age rating,
   App Privacy answers from the list above, price Free, Taiwan + US, manual

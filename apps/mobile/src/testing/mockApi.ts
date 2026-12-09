@@ -65,6 +65,8 @@ export type MockFailures = {
   dayReads: boolean;
   /** GET /me fails as a network throw (#139's offline launch). */
   meReads: boolean;
+  /** POST /onboarding-events fails as a network throw (#170). */
+  onboardingEvents: boolean;
   health?: 'reject' | 'unhealthy';
 };
 
@@ -103,6 +105,7 @@ export function installMockApi(
     yearReads: false,
     dayReads: false,
     meReads: false,
+    onboardingEvents: false,
     ...setup.failures,
   };
   // The server's idempotency memory (#17): the first 201 per key replays
@@ -241,6 +244,10 @@ export function installMockApi(
       return ok({}, 204);
     }
     if (u.includes('/color-recents')) return ok({ colors: world.colorRecents });
+    if (u.endsWith('/onboarding-events') && method === 'POST') {
+      if (failures.onboardingEvents) network();
+      return ok({}, 204);
+    }
     if (u.includes('/months/')) {
       // The Filter rides as query params; the month key is the path.
       const month = u.split('/months/')[1].split('?')[0];
@@ -405,6 +412,11 @@ export function installMockApi(
     calls,
     entryPosts: () =>
       calls().filter(([u, init]) => String(u).endsWith('/entries') && init?.method === 'POST'),
+    /** The Onboarding funnel's events (#170), as sent, in order. */
+    onboardingEvents: () =>
+      calls()
+        .filter(([u, init]) => String(u).endsWith('/onboarding-events') && init?.method === 'POST')
+        .map(([, init]) => JSON.parse(init?.body ?? '{}')),
     find: (method: string, urlPart: string) =>
       calls().find(([u, init]) => (init?.method ?? 'GET') === method && String(u).includes(urlPart)),
     restore() {

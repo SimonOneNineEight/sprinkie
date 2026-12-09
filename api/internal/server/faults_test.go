@@ -64,6 +64,7 @@ type failingQuerier struct {
 	reactivateErr     error
 	reactivateRows    bool
 	auditErr          error
+	onboardingErr     error
 }
 
 func (f failingQuerier) GetSchemaVersion(context.Context) (int64, error) { return 1, nil }
@@ -102,8 +103,14 @@ func (f failingQuerier) PurgeUserParentCategories(context.Context, string) (int6
 	return 0, nil
 }
 func (f failingQuerier) PurgeUserColorRecents(context.Context, string) (int64, error) { return 0, nil }
-func (f failingQuerier) PurgeUserJournal(context.Context, string) (int64, error)      { return 0, nil }
-func (f failingQuerier) PurgeUserRow(context.Context, string) (int64, error)          { return 0, nil }
+func (f failingQuerier) PurgeUserOnboardingEvents(context.Context, string) (int64, error) {
+	return 0, nil
+}
+func (f failingQuerier) InsertOnboardingEvent(context.Context, dbgen.InsertOnboardingEventParams) error {
+	return f.onboardingErr
+}
+func (f failingQuerier) PurgeUserJournal(context.Context, string) (int64, error) { return 0, nil }
+func (f failingQuerier) PurgeUserRow(context.Context, string) (int64, error)     { return 0, nil }
 func (f failingQuerier) ProvisionUser(context.Context, dbgen.ProvisionUserParams) error {
 	return f.provisionErr
 }
@@ -274,6 +281,13 @@ func TestColorRecentsFailClosedOnDatabaseErrors(t *testing.T) {
 			c.run(t, ts)
 		})
 	}
+}
+
+func TestOnboardingEventFailsClosedOnDatabaseError(t *testing.T) {
+	token := signUpTestUser(t)
+	ts := httptest.NewServer(server.NewWithQuerier(discardLogger(), failingQuerier{onboardingErr: errors.New("boom")}, auth.NewVerifier(testJWKSURL()), &fakeStore{}))
+	defer ts.Close()
+	checkStatus(t, recordOnboardingEvent(t, ts, token, map[string]any{"event": "later", "utcOffsetMinutes": 480}), 500)
 }
 
 func TestEntriesFailClosedOnDatabaseErrors(t *testing.T) {

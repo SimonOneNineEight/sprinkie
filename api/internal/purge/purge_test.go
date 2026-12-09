@@ -50,6 +50,9 @@ func (f failQ) PurgeUserParentCategories(context.Context, string) (int64, error)
 func (f failQ) PurgeUserColorRecents(context.Context, string) (int64, error) {
 	return 0, f.err("recents")
 }
+func (f failQ) PurgeUserOnboardingEvents(context.Context, string) (int64, error) {
+	return 0, f.err("onboarding")
+}
 func (f failQ) PurgeUserJournal(context.Context, string) (int64, error) {
 	return 1, f.err("journal")
 }
@@ -82,7 +85,7 @@ func (r rowWatch) PurgeUserRow(ctx context.Context, id string) (int64, error) {
 
 func TestRunFailsClosedOnEachStep(t *testing.T) {
 	for _, step := range []string{
-		"due", "photos", "entries", "children", "parents", "recents", "journal", "user", "audit",
+		"due", "photos", "entries", "children", "parents", "recents", "onboarding", "journal", "user", "audit",
 	} {
 		t.Run(step, func(t *testing.T) {
 			_, err := purge.Run(t.Context(), failQ{failOn: step}, stubStore{}, stubAuth{}, time.Now())

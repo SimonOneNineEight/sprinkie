@@ -58,6 +58,15 @@ type Journal struct {
 	CreatedAt pgtype.Timestamptz
 }
 
+type OnboardingEvent struct {
+	ID               int64
+	UserID           string
+	Event            string
+	Page             pgtype.Int2
+	UtcOffsetMinutes int16
+	At               pgtype.Timestamptz
+}
+
 type Photo struct {
 	ID         string
 	EntryID    string

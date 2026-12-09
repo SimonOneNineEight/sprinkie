@@ -126,6 +126,7 @@ func TestPurgeCascadesEverything(t *testing.T) {
 	if registered.StatusCode != http.StatusCreated {
 		t.Fatalf("register photo status = %d, want 201", registered.StatusCode)
 	}
+	checkStatus(t, recordOnboardingEvent(t, ts, token, map[string]any{"event": "later", "utcOffsetMinutes": 480}), http.StatusNoContent)
 
 	deactivate(t, ts, token).Body.Close()
 
@@ -171,6 +172,11 @@ func TestPurgeCascadesEverything(t *testing.T) {
 	// The stored photo file is gone too: signing its path fails.
 	if _, err := testStore().SignDownloads(t.Context(), []string{objectPath}, time.Minute); err == nil {
 		t.Errorf("purged photo object still signable: %s", objectPath)
+	}
+
+	// The Onboarding funnel forgets the account too (#170).
+	if events := onboardingEventsOf(t, tokenSub(t, token)); len(events) != 0 {
+		t.Errorf("onboarding events survived the purge: %+v", events)
 	}
 
 	// The audit trail survives the purge and records the cascade scope.
