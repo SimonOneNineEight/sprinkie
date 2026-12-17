@@ -159,9 +159,14 @@ Tell the PM to skip the year view. #51 replaces that surface outright.
    exist. Deny-all RLS means anon would read nothing, so it is not quite
    dangerous, but it is surface for no gain.
 
-   The real cost is that this log cannot be used to spot a genuine problem:
+   The real cost is that the raw log cannot be used to spot a genuine problem:
    anything true would be buried in the noise. Judge database health from the
    API's own logs instead.
+
+   To read the Postgres log without the noise, open the saved query
+   **Postgres + edge, minus PostgREST noise** (Logs → `>_` → saved queries).
+   It is the generated logs query with one extra condition:
+   `AND event_message NOT LIKE '%pg_pgrst_no_exposed_schemas%'`.
 5. **Wire secrets (#57).**
    - Hosted Supabase: apply `supabase/migrations/` via `supabase link` +
      `supabase db push`. On a fresh project, first create the `photos`
